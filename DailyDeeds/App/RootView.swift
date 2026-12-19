@@ -2,6 +2,7 @@ import SwiftUI
 
 enum Tab: String, CaseIterable, Identifiable {
     case today = "Today"
+    case path = "Path"
     case reflect = "Reflect"
     case week = "Week"
 
@@ -10,19 +11,30 @@ enum Tab: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @State private var tab: Tab = .today
+    @State private var keyboardVisible = false
 
     var body: some View {
         VStack(spacing: 0) {
             Group {
                 switch tab {
                 case .today: NavigationStack { TodayView() }
+                case .path: NavigationStack { PathView() }
                 case .reflect: NavigationStack { ReflectView(onClose: { tab = .week }) }
                 case .week: NavigationStack { WeekView() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            LanternTabBar(selection: $tab)
+            // Hidden while typing so it never sits on top of a form.
+            if !keyboardVisible {
+                LanternTabBar(selection: $tab)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = false
         }
         .background(Palette.ivory.ignoresSafeArea())
         .task {

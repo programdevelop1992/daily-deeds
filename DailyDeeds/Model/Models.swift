@@ -89,6 +89,9 @@ final class DayRecord {
     var win: String
     var improve: String
     var closedAt: Date?
+    /// When each good deed, slip and act of forgiveness happened, so the Path tab can show
+    /// drifting and returning through the day. Stays on the device like everything else.
+    var moments: [PathMoment] = []
 
     init(day: Date) {
         self.day = day
@@ -106,8 +109,16 @@ final class DayRecord {
     func toggle(_ key: String) {
         if let index = completedKeys.firstIndex(of: key) {
             completedKeys.remove(at: index)
+            removeLastMoment(.good, key: key)
         } else {
             completedKeys.append(key)
+            moments.append(PathMoment(kind: .good, key: key))
+        }
+    }
+
+    private func removeLastMoment(_ kind: PathMoment.Kind, key: String) {
+        if let index = moments.lastIndex(where: { $0.kind == kind && $0.key == key }) {
+            moments.remove(at: index)
         }
     }
 
@@ -116,9 +127,11 @@ final class DayRecord {
         if let index = notedSlips.firstIndex(of: id) {
             notedSlips.remove(at: index)
             unforgivenSlips.removeAll { $0 == id }
+            removeLastMoment(.slip, key: id)
         } else {
             notedSlips.append(id)
             if !unforgivenSlips.contains(id) { unforgivenSlips.append(id) }
+            moments.append(PathMoment(kind: .slip, key: id))
         }
     }
 
@@ -126,10 +139,13 @@ final class DayRecord {
         let id = slip.rawValue
         if !notedSlips.contains(id) { notedSlips.append(id) }
         if !unforgivenSlips.contains(id) { unforgivenSlips.append(id) }
+        moments.append(PathMoment(kind: .slip, key: id))
     }
 
     func seekForgiveness() {
+        guard !unforgivenSlips.isEmpty else { return }
         unforgivenSlips.removeAll()
+        moments.append(PathMoment(kind: .forgiveness, key: ""))
     }
 
     var hasUnforgivenSlips: Bool { !unforgivenSlips.isEmpty }
@@ -160,4 +176,23 @@ enum SlipOption: String, CaseIterable, Identifiable {
 
     /// The quick chips on Today. "Something else" opens A quiet moment instead.
     static var quickChips: [SlipOption] { allCases.filter { $0 != .somethingElse } }
+}
+
+/// One moment on the path. Never shown as a count; only used to draw the trail.
+struct PathMoment: Codable, Hashable {
+    enum Kind: String, Codable {
+        case good
+        case slip
+        case forgiveness
+    }
+
+    var at: Date
+    var kind: Kind
+    var key: String
+
+    init(at: Date = .now, kind: Kind, key: String) {
+        self.at = at
+        self.kind = kind
+        self.key = key
+    }
 }

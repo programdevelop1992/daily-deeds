@@ -17,6 +17,7 @@ Built in SwiftUI from the Lantern designs.
 | Today: lantern, prayers, good deeds, private slips | `DailyDeeds/Screens/TodayView.swift` |
 | Reflect: tonight's light, one win, one thing to do better, close the day | `DailyDeeds/Screens/ReflectView.swift` |
 | A quiet moment: note a slip, say istighfar three times, erase the note | `DailyDeeds/Screens/QuietMomentView.swift` |
+| The straight path (sirat al-mustaqeem): a brass line and your trail, drifting with slips and returning with good deeds and forgiveness. Pinch for week, month or year | `DailyDeeds/Path/PathView.swift` |
 | This week: a small lantern per day, prayer grid, patterns, wins | `DailyDeeds/Screens/WeekView.swift` |
 | Add a deed | `DailyDeeds/Screens/AddDeedView.swift` |
 | Settings: Face ID, reminders, prayer times, Ramadan and Dhul Hijjah modes, edit deeds | `DailyDeeds/Screens/SettingsView.swift` |
