@@ -65,7 +65,7 @@ enum PathTrail {
 
     /// Reduces the trail for wider views. Each bucket keeps its furthest drift and where it
     /// ended, so a slip that was put right the same day still shows as a small wobble.
-    static func simplified(_ points: [Point], detail: Detail, calendar: Calendar = .current) -> [Point] {
+    static func simplified(_ points: [Point], detail: Detail, now: Date = Date(), calendar: Calendar = .current) -> [Point] {
         let component: Calendar.Component
         switch detail {
         case .moments: return points
@@ -80,10 +80,16 @@ enum PathTrail {
             guard let start = bucketStart, let last = bucket.last,
                   let interval = calendar.dateInterval(of: component, for: start) else { return }
             let peak = bucket.max { abs($0.offset) < abs($1.offset) } ?? last
+            // The current day or week isn't over yet: keep its points at or before now, or the
+            // view drops them and shows a stale end (today's wobble missing, or still drifting
+            // after forgiveness). Past buckets keep their usual 40% / 85% spots.
+            let endDate = min(interval.start.addingTimeInterval(interval.duration * 0.85), now)
+            let peakDate = min(interval.start.addingTimeInterval(interval.duration * 0.4),
+                               interval.start.addingTimeInterval(endDate.timeIntervalSince(interval.start) * 0.5))
             if abs(peak.offset) > abs(last.offset) + 0.05 {
-                result.append(Point(date: interval.start.addingTimeInterval(interval.duration * 0.4), offset: peak.offset))
+                result.append(Point(date: peakDate, offset: peak.offset))
             }
-            result.append(Point(date: interval.start.addingTimeInterval(interval.duration * 0.85), offset: last.offset))
+            result.append(Point(date: endDate, offset: last.offset))
         }
 
         for point in points {

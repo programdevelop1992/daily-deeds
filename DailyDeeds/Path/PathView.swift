@@ -151,7 +151,7 @@ struct PathCanvas: View, Animatable {
 
         // The trail inside the window, carried in from before it and out to now.
         let detail = PathTrail.detail(forSpanDays: spanDays)
-        let simplified = PathTrail.simplified(points, detail: detail)
+        let simplified = PathTrail.simplified(points, detail: detail, now: now)
         let before = simplified.last { $0.date <= start }?.offset ?? 0
         var visible = [PathTrail.Point(date: start, offset: before)]
         visible += simplified.filter { $0.date > start && $0.date <= now }
